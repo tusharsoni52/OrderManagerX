@@ -1,0 +1,93 @@
+flowchart TD
+    START([Open OrderManagerX]) --> AUTH{Already\nlogged in?}
+
+    AUTH -- Yes --> HOME
+    AUTH -- No --> LOGIN
+
+    %% ── Login ──────────────────────────────────────────────
+    subgraph LOGIN ["🔐 Sign In"]
+        direction TB
+        L1[Enter username\n& password] --> L2{Credentials\ncorrect?}
+        L2 -- No --> L3[Show error message] --> L1
+        L2 -- Yes --> L4[Access granted]
+    end
+    L4 --> HOME
+
+    %% ── Main Navigation ────────────────────────────────────
+    HOME(["🏠 Home"]) --> NAV{Choose a tab}
+    NAV -- "📥 Import Data"  --> IMPORT
+    NAV -- "📋 Dashboard"    --> DASH
+    NAV -- "📑 Activity Log" --> AUDIT
+
+    %% ── Import Data ────────────────────────────────────────
+    subgraph IMPORT ["📥 Import Data"]
+        direction TB
+        I1[Select or drag-drop\nan Excel or CSV file] --> I2{File valid?}
+        I2 -- Wrong format\nor too large --> I3[Show error\nwith reason] --> I1
+        I2 -- Valid --> I4[Preview file details]
+        I4 --> I5[Click Upload & Import]
+        I5 --> I7[Show import summary\nNew orders added\nExisting orders updated]
+    end
+    I7 --> NAV
+
+    %% ── Dashboard ──────────────────────────────────────────
+    subgraph DASH ["📋 Dashboard"]
+        direction TB
+        D1[View all orders\nwith stats summary] --> D2{What would\nyou like to do?}
+
+        D2 -- Search or Filter --> D3[Search by order number,\nproduct or status]
+        D3 --> D2
+
+        D2 -- Update order status --> D4[What is the\ncurrent status?]
+        D4 --> S_HOLD["🟡 On Hold"]
+        D4 --> S_REL["🔵 Released"]
+        D4 --> S_CONF["🟣 Confirmed"]
+        D4 --> S_LOCK["⛔ Shipped\nor Cancelled"]
+
+        S_HOLD --> O_HOLD["Release  or  Cancel"]
+        S_REL   --> O_REL["Confirm  or  Cancel"]
+        S_CONF  --> O_CONF["Mark as Shipped"]
+        S_LOCK  --> D6[Status is locked\nno changes allowed]
+
+        O_HOLD & O_REL & O_CONF --> D7[Select new status\nfrom dropdown]
+        D7 --> D8{Confirm\nthe change?}
+        D8 -- Yes --> D9[Order updated\nChange logged\nin Activity Log]
+        D8 -- No  --> D2
+
+        D2 -- Edit delivery address --> D10{Order is\non Hold?}
+        D10 -- No  --> D11[Address editing\nnot available]
+        D10 -- Yes --> D12[Open address form\nBuilding · Street · City\nState · Country · Postal]
+        D12 --> D13{All fields\nfilled?}
+        D13 -- No  --> D14[Highlight\nmissing fields] --> D12
+        D13 -- Yes --> D15[Save new address\nChange logged\nin Activity Log]
+    end
+    D9  --> DASH
+    D15 --> DASH
+
+    %% ── Activity Log ────────────────────────────────────────
+    subgraph AUDIT ["📑 Activity Log"]
+        direction TB
+        A1[View full history\nof all changes] --> A2{Search\nneeded?}
+        A2 -- Yes --> A3[Search by order number\nor team member name] --> A4
+        A2 -- No  --> A4[See who changed what\nfrom which value to which\nand when]
+    end
+    A4 --> NAV
+
+    %% ── Sign Out ────────────────────────────────────────────
+    HOME --> SIGNOUT[🔓 Sign Out] --> START
+
+    %% ── Styling ─────────────────────────────────────────────
+    style START   fill:#6366f1,color:#fff,stroke:none
+    style HOME    fill:#6366f1,color:#fff,stroke:none
+    style NAV     fill:#ede9fe,color:#3730a3,stroke:#6366f1
+    style AUTH    fill:#ede9fe,color:#3730a3,stroke:#6366f1
+    style SIGNOUT fill:#fee2e2,color:#991b1b,stroke:#fca5a5
+    style S_LOCK  fill:#f1f5f9,color:#64748b,stroke:#cbd5e1
+    style D6      fill:#f1f5f9,color:#64748b,stroke:#cbd5e1
+    style D11     fill:#f1f5f9,color:#64748b,stroke:#cbd5e1
+    style S_HOLD  fill:#fef9c3,color:#854d0e,stroke:#fde68a
+    style S_REL   fill:#dbeafe,color:#1d4ed8,stroke:#93c5fd
+    style S_CONF  fill:#ede9fe,color:#6d28d9,stroke:#c4b5fd
+    style O_HOLD  fill:#fef9c3,color:#854d0e,stroke:#fde68a
+    style O_REL   fill:#dbeafe,color:#1d4ed8,stroke:#93c5fd
+    style O_CONF  fill:#ede9fe,color:#6d28d9,stroke:#c4b5fd

@@ -1,0 +1,53 @@
+flowchart TB
+    USER(["👤 User\nBrowser"])
+
+    subgraph FRONTEND ["🖥️ Frontend — Port 5174"]
+        direction TB
+        VITE["⚡ Vite 7\nBuild tool & dev server"]
+        REACT["⚛️ React 19\nUI framework"]
+        ROUTER["🔀 React Router DOM 7\nClient-side routing"]
+        AXIOS["🌐 Axios 1\nHTTP client + JWT interceptor"]
+        CSS["🎨 Plain CSS\nindex.css"]
+        VITE --> REACT --> ROUTER
+        REACT --> AXIOS
+        REACT --> CSS
+    end
+
+    subgraph BACKEND ["⚙️ Backend — Port 5001"]
+        direction TB
+        NODE["🟩 Node.js 18+\nRuntime"]
+        EXPRESS["🚂 Express 4\nHTTP framework"]
+        JWT["🔑 jsonwebtoken 9\nSign & verify tokens"]
+        BCRYPT["🔒 bcryptjs 2\nPassword hashing"]
+        MULTER["📁 multer 2\nFile upload handler"]
+        XLSX["📊 xlsx 0.18\nExcel / CSV parser"]
+        DOTENV["⚙️ dotenv 16\n.env loader"]
+        NODEMON["🔄 nodemon 3\nDev auto-restart"]
+        NODE --> EXPRESS
+        EXPRESS --> JWT
+        EXPRESS --> BCRYPT
+        EXPRESS --> MULTER
+        MULTER --> XLSX
+        EXPRESS --> DOTENV
+    end
+
+    subgraph DATALAYER ["🗄️ Data Layer"]
+        direction TB
+        DRIVER["sqlite3 5\nDatabase driver"]
+        subgraph DB ["📂 database.sqlite"]
+            T1["users"]
+            T2["order_book"]
+            T3["audit_trail"]
+        end
+        DRIVER --> DB
+    end
+
+    USER      -->|"HTTP — browser"| VITE
+    AXIOS     -->|"REST API calls\nBearer token"| EXPRESS
+    EXPRESS   -->|"Parameterised\nSQL queries"| DRIVER
+
+    style FRONTEND  fill:#f5f3ff,stroke:#6366f1,color:#3730a3
+    style BACKEND   fill:#eff6ff,stroke:#3b82f6,color:#1e40af
+    style DATALAYER fill:#f0fdf4,stroke:#22c55e,color:#166534
+    style DB        fill:#dcfce7,stroke:#86efac,color:#166534
+    style USER      fill:#6366f1,stroke:none,color:#ffffff

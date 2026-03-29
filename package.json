@@ -1,0 +1,11 @@
+{
+  "name": "ordermanagerx",
+  "version": "1.0.0",
+  "description": "Web application to manage orders",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Tushar Soni",
+  "license": "ISC"
+}

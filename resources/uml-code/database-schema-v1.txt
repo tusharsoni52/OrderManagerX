@@ -1,0 +1,36 @@
+erDiagram
+    users {
+        INTEGER  id             PK
+        TEXT     username       "UNIQUE NOT NULL"
+        TEXT     name           "NOT NULL"
+        TEXT     email          "UNIQUE NOT NULL"
+        TEXT     password       "NOT NULL"
+        DATETIME created_at     "DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    order_book {
+        INTEGER  id                     PK
+        INTEGER  order_number           "UNIQUE NOT NULL"
+        TEXT     product_id             "NOT NULL"
+        TEXT     product_type
+        INTEGER  quantity               "DEFAULT 0"
+        TEXT     status
+        TEXT     delivery_address
+        TEXT     expected_delivery_date
+        TEXT     tracking_number
+        DATETIME created_at             "DEFAULT CURRENT_TIMESTAMP"
+        DATETIME updated_at             "DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    audit_trail {
+        INTEGER  id             PK
+        INTEGER  order_number   FK
+        INTEGER  user_id        FK
+        TEXT     change_type    "DEFAULT status"
+        TEXT     original_value "NOT NULL"
+        TEXT     new_value      "NOT NULL"
+        DATETIME changed_at     "DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    users      ||--o{ audit_trail  : "logs changes"
+    order_book ||--o{ audit_trail  : "tracked by"
